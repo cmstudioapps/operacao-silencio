@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operação Silêncio</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <div id="crosshair"></div>
+      <div id="vignette"></div>
+      <div id="hitmarker"></div>
+
+      <div id="hud">
+        <div id="objective"></div>
+        <div id="interact-prompt"></div>
+        <div id="bottom-hud">
+          <div id="health-wrap">
+            <span class="label">VIDA</span>
+            <div id="health-bar"><div id="health-fill"></div></div>
+          </div>
+          <div id="ammo-wrap">
+            <span id="ammo-count">12</span><span id="ammo-reserve">/48</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="start-screen" class="overlay-screen">
+        <h1>OPERAÇÃO SILÊNCIO</h1>
+        <p class="subtitle">Invasão tática — laboratório clandestino</p>
+        <p class="briefing">
+          Inteligência confirmou um laboratório ilegal escondido sob uma casa abandonada.
+          Experimentos biológicos fora de controle. Sua equipe caiu. Você está sozinho.<br/><br/>
+          Entre, elimine a ameaça, destrua o laboratório.
+        </p>
+        <button id="start-btn">INICIAR MISSÃO</button>
+        <p class="controls">WASD mover · MOUSE mirar · CLIQUE atirar · R recarregar · E interagir/arrombar · SHIFT correr · LANTERNA: F</p>
+      </div>
+
+      <div id="end-screen" class="overlay-screen hidden">
+        <h1 id="end-title"></h1>
+        <p id="end-message"></p>
+        <button id="restart-btn">TENTAR NOVAMENTE</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

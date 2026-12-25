@@ -1,0 +1,239 @@
+@font-face {
+  font-family: "Share Tech Mono";
+  src: local("Share Tech Mono");
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: "Courier New", monospace;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  z-index: 10;
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 180px 40px rgba(120, 0, 0, 0);
+  transition: box-shadow 0.4s ease;
+  z-index: 9;
+}
+#vignette.hurt {
+  box-shadow: inset 0 0 180px 60px rgba(180, 0, 0, 0.55);
+}
+
+#hitmarker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 10;
+}
+#hitmarker::before, #hitmarker::after {
+  content: "";
+  position: absolute;
+  background: #ff3333;
+}
+#hitmarker::before { left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; }
+#hitmarker::after { top: 50%; left: 0; height: 2px; width: 100%; margin-top: -1px; }
+#hitmarker.show {
+  opacity: 1;
+  animation: hitmarker-fade 0.25s ease-out forwards;
+}
+@keyframes hitmarker-fade {
+  from { opacity: 1; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  color: #d7d7d7;
+}
+
+#objective {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #9fae9f;
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+  max-width: 420px;
+}
+
+#interact-prompt {
+  position: absolute;
+  bottom: 38%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+#interact-prompt.show {
+  opacity: 1;
+}
+
+#bottom-hud {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 26px;
+}
+
+#health-wrap .label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8a8a8a;
+  margin-bottom: 3px;
+}
+
+#health-bar {
+  width: 180px;
+  height: 12px;
+  background: rgba(20, 20, 20, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+#health-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5a8f4a, #8fbf5a);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+#ammo-wrap {
+  font-size: 30px;
+  text-shadow: 0 0 6px #000;
+  letter-spacing: 1px;
+}
+#ammo-reserve {
+  font-size: 16px;
+  color: #999;
+}
+
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.88) 0%, rgba(0, 0, 0, 0.97) 100%);
+  color: #ddd;
+  padding: 20px;
+}
+.overlay-screen.hidden {
+  display: none;
+}
+.overlay-screen h1 {
+  font-size: 42px;
+  letter-spacing: 4px;
+  color: #c6c6c6;
+  margin-bottom: 6px;
+  text-shadow: 0 0 20px rgba(255, 0, 0, 0.25);
+}
+.overlay-screen .subtitle {
+  color: #8a9a8a;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.overlay-screen .briefing {
+  max-width: 560px;
+  line-height: 1.6;
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+.overlay-screen button {
+  pointer-events: all;
+  cursor: pointer;
+  background: #2b3a2b;
+  color: #e4e4e4;
+  border: 1px solid #5a7a5a;
+  padding: 14px 38px;
+  font-size: 16px;
+  letter-spacing: 3px;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.overlay-screen button:hover {
+  background: #3d523d;
+}
+.overlay-screen .controls {
+  position: absolute;
+  bottom: 24px;
+  font-size: 11px;
+  color: #666;
+  letter-spacing: 1px;
+}
+#end-title.win { color: #8fbf5a; }
+#end-title.lose { color: #b33; }
+#end-message {
+  max-width: 500px;
+  color: #aaa;
+  margin-bottom: 24px;
+}
