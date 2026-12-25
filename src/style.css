@@ -237,3 +237,98 @@ html, body {
   color: #aaa;
   margin-bottom: 24px;
 }
+
+/* Touch controls — only shown when TouchControls detects a touch device */
+#touch-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  touch-action: none;
+}
+
+#touch-move-zone {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  z-index: 2;
+}
+
+#touch-move-stick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+#touch-look-zone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 60%;
+  height: 100%;
+  z-index: 1;
+}
+
+#touch-buttons {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 14px;
+}
+#touch-buttons-small {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.touch-btn {
+  pointer-events: all;
+  font-family: inherit;
+  color: #eee;
+  background: rgba(20, 20, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  letter-spacing: 1px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-btn-small {
+  padding: 10px 14px;
+  font-size: 11px;
+}
+.touch-btn.active {
+  background: rgba(90, 143, 74, 0.55);
+}
+.touch-btn-fire {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-size: 13px;
+  background: rgba(140, 30, 30, 0.6);
+}
+
+body.touch-device #crosshair {
+  display: none;
+}
+body.touch-device #bottom-hud {
+  bottom: 168px;
+}
+body.touch-device #interact-prompt {
+  bottom: 48%;
+}

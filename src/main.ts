@@ -11,6 +11,8 @@ import { Monster } from "./engine/Monster";
 import { HUD } from "./engine/HUD";
 import { createGLTFLoader } from "./engine/gltfExtensions";
 import { resumeAudio, playHitMarker, playPlayerHurt } from "./engine/audio";
+import { TouchControls, isTouchDevice } from "./engine/TouchControls";
+import { GamepadInput } from "./engine/GamepadInput";
 
 function tintModel(model: THREE.Object3D, color: THREE.ColorRepresentation): void {
   model.traverse((o) => {
@@ -48,6 +50,10 @@ const weapon = new Weapon();
 const doors = new Doors(level.doors, level.doorMeshes, level.doorColliders, level.walls);
 
 const hud = new HUD();
+const onTouchDevice = isTouchDevice();
+const touchControls = onTouchDevice ? new TouchControls(player) : null;
+const gamepadInput = new GamepadInput(player);
+document.body.classList.toggle("touch-device", onTouchDevice);
 
 const enemies: Enemy[] = [];
 const enemiesRoot = new THREE.Group();
@@ -123,10 +129,23 @@ player.onInteract = () => {
   if (started && !gameOver) doors.breach(player.getPosition());
 };
 
+touchControls?.setVisible(false);
+if (onTouchDevice) {
+  document.getElementById("controls-hint")!.textContent =
+    "Joystick esquerdo move · Arraste à direita mira · FOGO atira · AÇÃO interage/arromba";
+}
+window.addEventListener("gamepadconnected", () => {
+  if (!onTouchDevice) {
+    document.getElementById("controls-hint")!.textContent =
+      "Analógico esquerdo move · Analógico direito mira · RT/R1 atira · A interage · X recarrega";
+  }
+});
+
 hud.onStart(() => {
   resumeAudio();
   hud.hideStartScreen();
-  player.requestLock();
+  if (onTouchDevice) touchControls?.setVisible(true);
+  else player.requestLock();
   started = true;
 });
 
@@ -135,7 +154,7 @@ hud.onRestart(() => {
 });
 
 canvas.addEventListener("click", () => {
-  if (started && !gameOver) player.requestLock();
+  if (started && !gameOver && !onTouchDevice) player.requestLock();
 });
 
 window.addEventListener("resize", () => {
@@ -167,6 +186,7 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
 
   if (started && !gameOver) {
+    gamepadInput.update();
     player.update(dt);
     weapon.update(dt);
     doors.update(dt);
