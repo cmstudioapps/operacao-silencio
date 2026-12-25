@@ -15,8 +15,8 @@ const CAM_OFFSET = new THREE.Vector3(0.52, 0.12, 1.9);
 /**
  * Player movement, camera and combat-input state. Input can come from
  * keyboard+mouse, touch (TouchControls), or a gamepad (GamepadInput) —
- * all of them just call the public set*/trigger* methods below, so the
- * update loop itself doesn't care which device is driving it.
+ * all of them just call the public set-/trigger-prefixed methods below, so
+ * the update loop itself doesn't care which device is driving it.
  */
 export class PlayerController {
   camera: THREE.PerspectiveCamera;

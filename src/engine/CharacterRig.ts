@@ -18,12 +18,14 @@ type BoneName =
   | "RightLeg";
 
 // The source rig's bind pose has both arms raised straight up (not a relaxed
-// T-pose), and its shoulder/elbow joints bend around the local Z axis rather
-// than X. These values were found by visual trial and error in the running
-// scene and bring both arms down into a two-handed "low ready" rifle grip.
+// T-pose), and the left/right shoulder joints don't bend symmetrically on the
+// same local axis. These values were found by visual trial and error in the
+// running scene: the right arm (which the rifle is bolted to) bends down into
+// a one-handed low grip on local Z; the left arm swings forward to a relaxed
+// support position on local X.
 const REST_POSE: Partial<Record<BoneName, THREE.Euler>> = {
   RightArm: new THREE.Euler(0, 0, -1.9),
-  LeftArm: new THREE.Euler(0, 0, 1.9),
+  LeftArm: new THREE.Euler(2.0, 0, 0),
 };
 
 /**
@@ -121,6 +123,6 @@ export class CharacterRig {
     const rightArm = this.bone("RightArm");
     const leftArm = this.bone("LeftArm");
     if (rightArm) rightArm.rotation.z = REST_POSE.RightArm!.z + swing * 0.04 * walkBlend;
-    if (leftArm) leftArm.rotation.z = REST_POSE.LeftArm!.z + swingOpp * 0.04 * walkBlend;
+    if (leftArm) leftArm.rotation.x = REST_POSE.LeftArm!.x + swingOpp * 0.04 * walkBlend;
   }
 }
