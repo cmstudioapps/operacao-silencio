@@ -10,7 +10,11 @@ export class HUD {
   private endScreen = document.getElementById("end-screen") as HTMLDivElement;
   private endTitle = document.getElementById("end-title") as HTMLHeadingElement;
   private endMessage = document.getElementById("end-message") as HTMLParagraphElement;
+  private cineBars = document.getElementById("cine-bars") as HTMLDivElement;
+  private caption = document.getElementById("caption") as HTMLDivElement;
+  private deathFilter = document.getElementById("death-filter") as HTMLDivElement;
   private hurtTimeout: number | null = null;
+  private captionTimeout: number | null = null;
 
   setHealth(pct: number): void {
     this.healthFill.style.width = `${Math.max(0, pct)}%`;
@@ -65,6 +69,22 @@ export class HUD {
 
   hideEnd(): void {
     this.endScreen.classList.add("hidden");
+  }
+
+  setCinematicBars(visible: boolean): void {
+    this.cineBars.classList.toggle("hidden", !visible);
+    document.body.classList.toggle("in-cutscene", visible);
+  }
+
+  showCaption(text: string, durationMs = 3200): void {
+    this.caption.textContent = text;
+    this.caption.classList.add("show");
+    if (this.captionTimeout) window.clearTimeout(this.captionTimeout);
+    this.captionTimeout = window.setTimeout(() => this.caption.classList.remove("show"), durationMs);
+  }
+
+  setDeathFilter(active: boolean): void {
+    this.deathFilter.classList.toggle("active", active);
   }
 
   onStart(cb: () => void): void {

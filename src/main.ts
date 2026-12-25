@@ -13,6 +13,7 @@ import { createGLTFLoader } from "./engine/gltfExtensions";
 import { resumeAudio, playHitMarker, playPlayerHurt } from "./engine/audio";
 import { TouchControls, isTouchDevice } from "./engine/TouchControls";
 import { GamepadInput } from "./engine/GamepadInput";
+import { CameraSequence } from "./engine/Cutscene";
 
 function tintModel(model: THREE.Object3D, color: THREE.ColorRepresentation): void {
   model.traverse((o) => {
@@ -66,6 +67,12 @@ scene.add(monsterRoot);
 let gameOver = false;
 let victory = false;
 let started = false;
+let pendingDefeat = false;
+
+// A camera used in place of the gameplay camera for cutscenes and dev
+// inspection; whichever CameraSequence is active drives it each frame.
+let overrideCamera: THREE.PerspectiveCamera | null = null;
+let activeSequence: CameraSequence | null = null;
 
 async function loadActors() {
   const loader = createGLTFLoader();
@@ -141,12 +148,64 @@ window.addEventListener("gamepadconnected", () => {
   }
 });
 
+function playIntroCutscene() {
+  overrideCamera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  hud.setCinematicBars(true);
+  hud.showCaption("23:47 — PERÍMETRO DA CASA ABANDONADA", 3400);
+
+  const seq = new CameraSequence(
+    overrideCamera,
+    [
+      { pos: new THREE.Vector3(7, 5.5, -7), lookAt: new THREE.Vector3(0, 1.2, 6), duration: 3.2 },
+      { pos: new THREE.Vector3(2.2, 2.2, 1.5), lookAt: new THREE.Vector3(0, 1.4, 5.5), duration: 2.6, fov: 42 },
+    ],
+    new THREE.Vector3(10, 9, -10),
+    new THREE.Vector3(0, 1, 6)
+  );
+  activeSequence = seq;
+
+  window.setTimeout(() => hud.showCaption("EQUIPE PERDEU CONTATO. VOCÊ SEGUE SOZINHO.", 3000), 3300);
+
+  seq.onComplete = () => {
+    activeSequence = null;
+    overrideCamera = null;
+    hud.setCinematicBars(false);
+    if (onTouchDevice) touchControls?.setVisible(true);
+    else player.requestLock();
+    started = true;
+  };
+}
+
+function playVictoryCutscene(monsterPos: THREE.Vector3) {
+  overrideCamera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  const startPos = new THREE.Vector3();
+  player.camera.getWorldPosition(startPos);
+  const lookAtTarget = monsterPos.clone().add(new THREE.Vector3(0, 1.2, 0));
+
+  const orbitPos = monsterPos.clone().add(new THREE.Vector3(4.5, 2.6, 4.5));
+  const seq = new CameraSequence(
+    overrideCamera,
+    [{ pos: orbitPos, lookAt: lookAtTarget, duration: 2.2, fov: 38 }],
+    startPos,
+    lookAtTarget
+  );
+  activeSequence = seq;
+  hud.showCaption("AMEAÇA NEUTRALIZADA", 2600);
+
+  seq.onComplete = () => {
+    window.setTimeout(() => {
+      activeSequence = null;
+      overrideCamera = null;
+      gameOver = true;
+      hud.showEnd(true, "A criatura foi eliminada e o laboratório clandestino foi neutralizado.");
+    }, 1400);
+  };
+}
+
 hud.onStart(() => {
   resumeAudio();
   hud.hideStartScreen();
-  if (onTouchDevice) touchControls?.setVisible(true);
-  else player.requestLock();
-  started = true;
+  playIntroCutscene();
 });
 
 hud.onRestart(() => {
@@ -160,6 +219,10 @@ canvas.addEventListener("click", () => {
 window.addEventListener("resize", () => {
   player.camera.aspect = window.innerWidth / window.innerHeight;
   player.camera.updateProjectionMatrix();
+  if (overrideCamera) {
+    overrideCamera.aspect = window.innerWidth / window.innerHeight;
+    overrideCamera.updateProjectionMatrix();
+  }
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
@@ -184,6 +247,10 @@ const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
+
+  if (activeSequence) {
+    activeSequence.update(dt);
+  }
 
   if (started && !gameOver) {
     gamepadInput.update();
@@ -210,18 +277,19 @@ function animate() {
       });
       if (!monster.alive && !victory) {
         victory = true;
-        window.setTimeout(() => {
-          gameOver = true;
-          document.exitPointerLock();
-          hud.showEnd(true, "A criatura foi eliminada e o laboratório clandestino foi neutralizado.");
-        }, 1800);
+        document.exitPointerLock();
+        playVictoryCutscene(monster.root.position.clone());
       }
     }
 
-    if (player.isDead && !gameOver) {
-      gameOver = true;
+    if (player.isDead && !pendingDefeat) {
+      pendingDefeat = true;
       document.exitPointerLock();
-      hud.showEnd(false, "Sua equipe perdeu contato. A missão falhou.");
+      hud.setDeathFilter(true);
+      window.setTimeout(() => {
+        gameOver = true;
+        hud.showEnd(false, "Sua equipe perdeu contato. A missão falhou.");
+      }, 2200);
     }
 
     const nearbyDoor = doors.findNearby(playerPos);
@@ -232,7 +300,7 @@ function animate() {
     updateObjective();
   }
 
-  renderer.render(scene, debugCamera ?? player.camera);
+  renderer.render(scene, overrideCamera ?? player.camera);
 }
 
 loadActors().then(() => {
@@ -240,11 +308,11 @@ loadActors().then(() => {
 });
 
 // Dev-only free orbit camera, driven from the console, for inspecting the
-// scene/characters from angles the gameplay camera can't reach.
-let debugCamera: THREE.PerspectiveCamera | null = null;
+// scene/characters from angles the gameplay camera can't reach. Shares
+// overrideCamera with the real cutscenes above; don't call this mid-cutscene.
 function orbitDebugCam(targetX: number, targetY: number, targetZ: number, yaw: number, pitch: number, dist: number) {
-  if (!debugCamera) {
-    debugCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 200);
+  if (!overrideCamera) {
+    overrideCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 200);
   }
   const target = new THREE.Vector3(targetX, targetY, targetZ);
   const offset = new THREE.Vector3(
@@ -252,12 +320,12 @@ function orbitDebugCam(targetX: number, targetY: number, targetZ: number, yaw: n
     Math.sin(pitch),
     Math.cos(yaw) * Math.cos(pitch)
   ).multiplyScalar(dist);
-  debugCamera.position.copy(target).add(offset);
-  debugCamera.lookAt(target);
+  overrideCamera.position.copy(target).add(offset);
+  overrideCamera.lookAt(target);
   return "debug camera active";
 }
 function stopDebugCam() {
-  debugCamera = null;
+  overrideCamera = null;
   return "debug camera off";
 }
 
@@ -268,4 +336,11 @@ function stopDebugCam() {
   THREE,
   orbitDebugCam,
   stopDebugCam,
+  getMonster: () => monster,
+  forceStart: () => {
+    activeSequence = null;
+    overrideCamera = null;
+    hud.setCinematicBars(false);
+    started = true;
+  },
 };

@@ -332,3 +332,66 @@ body.touch-device #bottom-hud {
 body.touch-device #interact-prompt {
   bottom: 48%;
 }
+
+#death-filter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background: #400;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  filter: saturate(0);
+  transition: opacity 1.8s ease;
+}
+#death-filter.active {
+  opacity: 0.85;
+  backdrop-filter: grayscale(1) brightness(0.6);
+}
+
+#cine-bars {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+}
+#cine-bars.hidden {
+  display: none;
+}
+body.in-cutscene #crosshair,
+body.in-cutscene #hud {
+  display: none;
+}
+.cine-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12vh;
+  background: #000;
+}
+.cine-bar.top {
+  top: 0;
+}
+.cine-bar.bottom {
+  bottom: 0;
+}
+
+#caption {
+  position: absolute;
+  bottom: 14vh;
+  left: 0;
+  right: 0;
+  z-index: 17;
+  text-align: center;
+  color: #d8d8d0;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px #000;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+#caption.show {
+  opacity: 1;
+}

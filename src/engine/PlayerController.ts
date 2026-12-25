@@ -32,6 +32,7 @@ export class PlayerController {
   private yaw = 0;
   private pitch = 0;
   private bobTime = 0;
+  private deathTiltTime = 0;
   private walls: WallBox[];
   private domElement: HTMLElement;
   private locked = false;
@@ -176,9 +177,19 @@ export class PlayerController {
 
   update(dt: number): void {
     this.holder.rotation.y = this.yaw;
-    this.pitchRig.rotation.x = this.pitch;
 
-    if (this.isDead) return;
+    if (this.isDead) {
+      // Let the camera slump forward/down as the operator collapses.
+      this.deathTiltTime += dt;
+      this.pitchRig.rotation.x = THREE.MathUtils.lerp(
+        this.pitch,
+        -1.1,
+        Math.min(1, this.deathTiltTime * 0.6)
+      );
+      this.pitchRig.rotation.z = Math.sin(this.deathTiltTime * 2) * 0.03 * Math.max(0, 1 - this.deathTiltTime);
+      return;
+    }
+    this.pitchRig.rotation.x = this.pitch;
 
     if (this.fireHeld) this.onShoot?.();
 
